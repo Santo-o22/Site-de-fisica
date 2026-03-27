@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FísicaLab — MU & MUV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+/* ===== CSS VARIABLES & RESET ===== */
+:root {
+  --bg: #0a0e1a;
+  --bg2: #111827;
+  --bg3: #1a2235;
+  --accent: #00d4ff;
+  --accent2: #7c3aed;
+  --accent3: #f59e0b;
+  --text: #e8edf5;
+  --text2: #8fa3bf;
+  --border: rgba(0,212,255,0.15);
+  --card: rgba(17,24,39,0.8);
+  --success: #10b981;
+  --danger: #ef4444;
+  --warn: #f59e0b;
+  --font-head: 'Syne', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  --font-body: 'DM Sans', sans-serif;
+  --shadow: 0 4px 32px rgba(0,212,255,0.08);
+  --radius: 12px;
+}
+.light-mode {
+  --bg: #f0f4ff;
+  --bg2: #ffffff;
+  --bg3: #e8edf8;
+  --accent: #0066cc;
+  --accent2: #7c3aed;
+  --accent3: #d97706;
+  --text: #1a1f2e;
+  --text2: #4a5568;
+  --border: rgba(0,102,204,0.2);
+  --card: rgba(255,255,255,0.9);
+  --shadow: 0 4px 32px rgba(0,102,204,0.1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;transition:background 0.3s,color 0.3s;}
+a{color:var(--accent);text-decoration:none;}
+button{cursor:pointer;font-family:var(--font-body);}
+input,textarea,select{font-family:var(--font-body);}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px;}
+
+/* ===== UTILITY ===== */
+.hidden{display:none!important;}
+.btn{padding:10px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;transition:all 0.2s;}
+.btn-primary{background:var(--accent);color:#0a0e1a;}
+.btn-primary:hover{opacity:0.85;transform:translateY(-1px);}
+.btn-secondary{background:transparent;border:1px solid var(--accent);color:var(--accent);}
+.btn-secondary:hover{background:rgba(0,212,255,0.1);}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-danger:hover{opacity:0.85;}
+.btn-warn{background:var(--warn);color:#000;}
+.btn-success{background:var(--success);color:#fff;}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+.badge-owner{background:#f59e0b;color:#000;}
+.badge-founder{background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;}
+.badge-manager{background:#0ea5e9;color:#fff;}
+.badge-aux{background:#10b981;color:#fff;}
+.badge-director{background:#8b5cf6;color:#fff;}
+.badge-teacher{background:#f97316;color:#fff;}
+.badge-user{background:#374151;color:#fff;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;backdrop-filter:blur(10px);}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;background:rgba(0,212,255,0.12);color:var(--accent);font-family:var(--font-mono);}
+.toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast{padding:12px 20px;border-radius:8px;font-size:14px;font-weight:500;animation:slideIn 0.3s ease;max-width:320px;box-shadow:0 4px 20px rgba(0,0,0,0.3);}
+.toast-success{background:#10b981;color:#fff;}
+.toast-error{background:#ef4444;color:#fff;}
+.toast-info{background:var(--accent);color:#0a0e1a;}
+.toast-warn{background:#f59e0b;color:#000;}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+/* ===== NAVBAR ===== */
+#navbar{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(10,14,26,0.95);border-bottom:1px solid var(--border);backdrop-filter:blur(16px);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;}
+.light-mode #navbar{background:rgba(240,244,255,0.95);}
+.nav-logo{font-family:var(--font-head);font-size:20px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-links{display:flex;gap:4px;align-items:center;}
+.nav-link{padding:6px 12px;border-radius:6px;font-size:13px;font-weight:500;color:var(--text2);transition:all 0.2s;border:none;background:none;}
+.nav-link:hover,.nav-link.active{color:var(--accent);background:rgba(0,212,255,0.08);}
+.nav-right{display:flex;align-items:center;gap:8px;}
+.nav-user{display:flex;align-items:center;gap:8px;font-size:13px;}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;}
+.theme-toggle{background:none;border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text2);font-size:16px;}
+.lang-select{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:5px 8px;color:var(--text);font-size:12px;}
+#hamburger{display:none;background:none;border:none;color:var(--text);font-size:22px;}
+
+/* ===== PAGES ===== */
+.page{display:none;padding-top:60px;min-height:100vh;}
+.page.active{display:block;}
+.page-container{max-width:1100px;margin:0 auto;padding:40px 20px;}
+.page-title{font-family:var(--font-head);font-size:36px;font-weight:800;margin-bottom:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.page-sub{color:var(--text2);font-size:16px;margin-bottom:32px;}
+.section-title{font-family:var(--font-head);font-size:22px;font-weight:700;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.section-title::before{content:'';width:4px;height:22px;background:var(--accent);border-radius:2px;display:inline-block;}
+
+/* ===== HERO ===== */
+#hero-page{background:radial-gradient(ellipse at 20% 50%,rgba(124,58,237,0.15) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(0,212,255,0.1) 0%,transparent 60%);}
+.hero-content{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;min-height:calc(100vh - 60px);padding:40px 20px;max-width:1100px;margin:0 auto;}
+.hero-title{font-family:var(--font-head);font-size:52px;font-weight:800;line-height:1.1;margin-bottom:16px;}
+.hero-title span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-desc{color:var(--text2);font-size:17px;line-height:1.7;margin-bottom:28px;}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;}
+.stat-num{font-family:var(--font-mono);font-size:28px;font-weight:700;color:var(--accent);}
+.stat-label{font-size:12px;color:var(--text2);margin-top:4px;}
+.hero-visual{position:relative;display:flex;justify-content:center;align-items:center;}
+
+/* ===== SIMULATION ===== */
+#sim-canvas-container{position:relative;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px;}
+#sim-canvas{display:block;width:100%;height:380px;}
+.sim-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center;}
+.sim-info{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.info-box{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;}
+.info-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.info-value{font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--accent);}
+
+/* ===== THEORY ===== */
+.theory-tabs{display:flex;gap:8px;margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:0;}
+.theory-tab{padding:10px 20px;background:none;border:none;border-bottom:3px solid transparent;color:var(--text2);font-size:15px;font-weight:600;transition:all 0.2s;margin-bottom:-1px;}
+.theory-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.theory-content{display:none;}
+.theory-content.active{display:block;}
+.formula-box{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:20px;margin:16px 0;font-family:var(--font-mono);font-size:15px;color:var(--accent3);}
+.formula-box .formula-title{font-size:12px;color:var(--text2);margin-bottom:8px;font-family:var(--font-body);}
+.step-box{counter-reset:step;}
+.step{display:flex;gap:14px;margin-bottom:16px;align-items:flex-start;}
+.step-num{min-width:28px;height:28px;border-radius:50%;background:var(--accent);color:#0a0e1a;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-content{flex:1;line-height:1.7;color:var(--text2);}
+.step-content strong{color:var(--text);}
+.theory-diagram{width:100%;border-radius:8px;margin:16px 0;background:var(--bg3);border:1px solid var(--border);padding:20px;text-align:center;}
+
+/* ===== EXERCISE ===== */
+.exercise-card{background:var(--bg2);border:2px solid var(--accent2);border-radius:var(--radius);padding:24px;margin-bottom:20px;}
+.exercise-q{font-size:16px;line-height:1.7;margin-bottom:20px;color:var(--text);}
+.exercise-options{display:grid;gap:10px;margin-bottom:16px;}
+.exercise-opt{padding:12px 16px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all 0.2s;text-align:left;color:var(--text);font-size:15px;}
+.exercise-opt:hover{border-color:var(--accent);background:rgba(0,212,255,0.05);}
+.exercise-opt.correct{border-color:var(--success);background:rgba(16,185,129,0.1);}
+.exercise-opt.wrong{border-color:var(--danger);background:rgba(239,68,68,0.1);}
+.exercise-feedback{padding:12px 16px;border-radius:8px;font-size:14px;margin-top:8px;display:none;}
+.exercise-feedback.show{display:block;}
+.exercise-feedback.correct{background:rgba(16,185,129,0.15);border:1px solid var(--success);color:var(--success);}
+.exercise-feedback.wrong{background:rgba(239,68,68,0.15);border:1px solid var(--danger);color:var(--danger);}
+.score-display{text-align:center;padding:20px;background:var(--bg3);border-radius:var(--radius);margin-bottom:20px;}
+.score-num{font-family:var(--font-mono);font-size:40px;font-weight:700;color:var(--accent);}
+
+/* ===== SLIDES ===== */
+.slides-wrapper{position:relative;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;min-height:400px;}
+.slide{display:none;padding:48px;animation:fadeSlide 0.4s ease;}
+.slide.active{display:flex;flex-direction:column;justify-content:center;}
+@keyframes fadeSlide{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+.slide-num{font-family:var(--font-mono);font-size:11px;color:var(--text2);margin-bottom:16px;}
+.slide-title{font-family:var(--font-head);font-size:32px;font-weight:800;margin-bottom:16px;color:var(--accent);}
+.slide-body{color:var(--text2);font-size:16px;line-height:1.8;}
+.slide-nav{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-top:1px solid var(--border);}
+.slide-dots{display:flex;gap:8px;}
+.slide-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background 0.2s;cursor:pointer;}
+.slide-dot.active{background:var(--accent);}
+.slide-progress{width:100%;height:3px;background:var(--border);}
+.slide-progress-fill{height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 0.3s;}
+
+/* ===== AUTH ===== */
+.auth-container{max-width:420px;margin:80px auto;padding:20px;}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:36px;backdrop-filter:blur(10px);}
+.auth-title{font-family:var(--font-head);font-size:26px;font-weight:800;text-align:center;margin-bottom:8px;}
+.auth-sub{text-align:center;color:var(--text2);font-size:14px;margin-bottom:28px;}
+.form-group{margin-bottom:18px;}
+.form-label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:6px;}
+.form-input{width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;transition:border 0.2s;}
+.form-input:focus{outline:none;border-color:var(--accent);}
+.password-wrap{position:relative;}
+.password-wrap .form-input{padding-right:40px;}
+.eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text2);font-size:16px;cursor:pointer;}
+.auth-switch{text-align:center;margin-top:20px;font-size:13px;color:var(--text2);}
+.auth-switch button{background:none;border:none;color:var(--accent);font-weight:600;cursor:pointer;}
+
+/* ===== CHAT ===== */
+.chat-layout{display:grid;grid-template-columns:1fr;gap:20px;}
+.chat-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;height:480px;}
+.chat-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.chat-title{font-weight:700;font-size:15px;}
+.chat-badge{font-size:11px;color:var(--text2);}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;}
+.chat-msg{display:flex;gap:10px;align-items:flex-start;}
+.chat-msg.own{flex-direction:row-reverse;}
+.msg-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
+.msg-bubble{max-width:75%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.5;}
+.chat-msg:not(.own) .msg-bubble{background:var(--bg3);border:1px solid var(--border);}
+.chat-msg.own .msg-bubble{background:var(--accent);color:#0a0e1a;}
+.msg-meta{font-size:11px;color:var(--text2);margin-top:4px;display:flex;gap:8px;align-items:center;}
+.chat-input-row{padding:14px;border-top:1px solid var(--border);display:flex;gap:8px;}
+.chat-input{flex:1;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;resize:none;}
+.chat-input:focus{outline:none;border-color:var(--accent);}
+.robot-msg{background:rgba(0,212,255,0.08);border:1px solid var(--border);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--text2);display:flex;gap:10px;align-items:center;}
+.robot-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:14px;}
+.delete-msg-btn{background:none;border:none;color:var(--danger);font-size:12px;cursor:pointer;opacity:0;transition:opacity 0.2s;}
+.chat-msg:hover .delete-msg-btn{opacity:1;}
+
+/* ===== ADMIN ===== */
+.admin-grid{display:grid;grid-template-columns:220px 1fr;gap:20px;min-height:calc(100vh - 120px);}
+.admin-sidebar{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;}
+.admin-nav-item{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--text2);transition:all 0.2s;border:none;background:none;width:100%;text-align:left;}
+.admin-nav-item:hover,.admin-nav-item.active{background:rgba(0,212,255,0.08);color:var(--accent);}
+.admin-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:24px;}
+.admin-section{display:none;}
+.admin-section.active{display:block;}
+.user-row{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg3);border-radius:8px;margin-bottom:8px;flex-wrap:wrap;}
+.user-row-name{font-weight:600;font-size:14px;flex:1;}
+.user-row-actions{display:flex;gap:6px;flex-wrap:wrap;}
+.log-entry{padding:10px 14px;background:var(--bg3);border-radius:6px;margin-bottom:6px;font-size:13px;display:flex;justify-content:space-between;align-items:center;}
+.log-time{font-family:var(--font-mono);font-size:11px;color:var(--text2);}
+.activity-entry{padding:12px 14px;background:var(--bg3);border-radius:8px;margin-bottom:8px;font-size:13px;}
+.video-entry{background:var(--bg3);border-radius:8px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;}
+.video-controls{display:flex;gap:8px;margin-left:auto;}
+
+/* ===== FEEDBACK ===== */
+.feedback-list{display:flex;flex-direction:column;gap:12px;}
+.feedback-item{background:var(--bg3);border-radius:8px;padding:16px;position:relative;}
+.feedback-meta{font-size:12px;color:var(--text2);margin-bottom:8px;}
+.feedback-text{font-size:14px;line-height:1.6;}
+.stars{color:var(--accent3);font-size:18px;margin-bottom:6px;}
+
+/* ===== VIDEO ===== */
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;}
+.video-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.video-thumb{width:100%;aspect-ratio:16/9;background:var(--bg3);position:relative;display:flex;align-items:center;justify-content:center;}
+.video-play{font-size:48px;opacity:0.5;}
+.video-info{padding:14px;}
+.video-title{font-weight:700;margin-bottom:6px;}
+.video-desc{font-size:13px;color:var(--text2);}
+iframe.video-embed{width:100%;aspect-ratio:16/9;border:none;}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .hero-content{grid-template-columns:1fr;}
+  .hero-visual{display:none;}
+  .hero-title{font-size:34px;}
+  .admin-grid{grid-template-columns:1fr;}
+  .admin-sidebar{display:none;}
+  .nav-links{display:none;}
+  #hamburger{display:block;}
+  .sim-info{grid-template-columns:1fr;}
+  .slide{padding:24px;}
+}
+
+/* ===== MOBILE MENU ===== */
+#mobile-menu{position:fixed;top:60px;left:0;right:0;background:var(--bg2);border-bottom:1px solid var(--border);z-index:999;padding:12px;display:none;flex-direction:column;gap:4px;}
+#mobile-menu.open{display:flex;}
+
+/* ===== NICK WARN ===== */
+.nick-warn{color:var(--danger);font-size:12px;margin-top:4px;display:none;}
+.nick-warn.show{display:block;}
+</style>
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- MOBILE MENU -->
+<div id="mobile-menu">
+  <button class="nav-link" onclick="showPage('hero')">🏠 Início</button>
+  <button class="nav-link" onclick="showPage('simulation')">⚗️ Simulação</button>
+  <button class="nav-link" onclick="showPage('theory')">📚 Teoria</button>
+  <button class="nav-link" onclick="showPage('exercise')">✏️ Exercícios</button>
+  <button class="nav-link" onclick="showPage('slides')">🎞️ Slides</button>
+  <button class="nav-link" onclick="showPage('videos')">🎬 Vídeos</button>
+  <button class="nav-link" onclick="showPage('chat')">💬 Chat</button>
+  <button class="nav-link" onclick="showPage('feedback')">⭐ Feedback</button>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo">⚡ FísicaLab</div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('hero')">Início</button>
+    <button class="nav-link" onclick="showPage('simulation')">Simulação</button>
+    <button class="nav-link" onclick="showPage('theory')">Teoria</button>
+    <button class="nav-link" onclick="showPage('exercise')">Exercícios</button>
+    <button class="nav-link" onclick="showPage('slides')">Slides</button>
+    <button class="nav-link" onclick="showPage('videos')">Vídeos</button>
+    <button class="nav-link" onclick="showPage('chat')">Chat</button>
+    <button class="nav-link" onclick="showPage('feedback')">Feedback</button>
+  </div>
+  <div class="nav-right">
+    <select class="lang-select" id="langSelect" onchange="changeLang(this.value)">
+      <option value="pt">🇧🇷 PT</option>
+      <option value="en">🇺🇸 EN</option>
+      <option value="es">🇪🇸 ES</option>
+    </select>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Alternar tema">🌙</button>
+    <div id="nav-auth-area">
+      <button class="btn btn-primary" onclick="showPage('auth')" style="font-size:13px;padding:7px 14px;">Entrar</button>
+    </div>
+    <button id="hamburger" onclick="toggleMobileMenu()">☰</button>
+  </div>
+</nav>
+
+<!-- ===================== PAGES ===================== -->
+
+<!-- HERO PAGE -->
+<div id="hero-page" class="page active">
+  <div class="hero-content">
+    <div>
+      <div class="tag" style="margin-bottom:16px;">🔬 Física do Movimento</div>
+      <h1 class="hero-title">Aprenda <span>MU & MUV</span> de forma visual</h1>
+      <p class="hero-desc">Simulações interativas, teoria completa com cálculos passo a passo, exercícios aleatórios e slides envolventes. A física nunca foi tão clara.</p>
+      <div class="hero-btns">
+        <button class="btn btn-primary" onclick="showPage('simulation')">▶ Iniciar Simulação</button>
+        <button class="btn btn-secondary" onclick="showPage('theory')">📚 Ver Teoria</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card"><div class="stat-num">2</div><div class="stat-label">Tipos de Movimento</div></div>
+        <div class="stat-card"><div class="stat-num">∞</div><div class="stat-label">Exercícios Aleatórios</div></div>
+        <div class="stat-card"><div class="stat-num">12</div><div class="stat-label">Slides Interativos</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <svg width="340" height="280" viewBox="0 0 340 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#00d4ff"/>
+            <stop offset="100%" stop-color="#7c3aed"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+          </filter>
+        </defs>
+        <!-- Track MU - straight -->
+        <line x1="20" y1="80" x2="320" y2="80" stroke="#00d4ff" stroke-width="2" stroke-dasharray="8,4" opacity="0.4"/>
+        <rect x="20" y="70" width="300" height="6" rx="3" fill="url(#g1)" opacity="0.3"/>
+        <!-- Car MU -->
+        <rect x="60" y="55" width="50" height="22" rx="6" fill="url(#g1)" filter="url(#glow)"/>
+        <circle cx="72" cy="79" r="7" fill="#1a2235" stroke="#00d4ff" stroke-width="2"/>
+        <circle cx="98" cy="79" r="7" fill="#1a2235" stroke="#00d4ff" stroke-width="2"/>
+        <text x="75" y="70" fill="#fff" font-size="9" font-family="monospace">MU</text>
+        <!-- Arrow velocity constant -->
+        <line x1="118" y1="66" x2="155" y2="66" stroke="#00d4ff" stroke-width="2" marker-end="url(#arrowB)"/>
+        <text x="125" y="60" fill="#00d4ff" font-size="10">v = cte</text>
+        <!-- Track MUV - inclined -->
+        <line x1="20" y1="160" x2="320" y2="220" stroke="#f59e0b" stroke-width="2" opacity="0.4"/>
+        <rect x="18" y="155" width="304" height="6" rx="3" fill="#f59e0b" opacity="0.3" transform="rotate(11 18 155)"/>
+        <!-- Car MUV -->
+        <rect x="70" y="145" width="50" height="22" rx="6" fill="#f59e0b" filter="url(#glow)" opacity="0.9"/>
+        <circle cx="82" cy="169" r="7" fill="#1a2235" stroke="#f59e0b" stroke-width="2"/>
+        <circle cx="108" cy="169" r="7" fill="#1a2235" stroke="#f59e0b" stroke-width="2"/>
+        <text x="75" y="160" fill="#000" font-size="9" font-family="monospace">MUV</text>
+        <!-- Arrow velocity growing -->
+        <line x1="128" y1="156" x2="180" y2="156" stroke="#f59e0b" stroke-width="2"/>
+        <polygon points="180,152 188,156 180,160" fill="#f59e0b"/>
+        <text x="130" y="150" fill="#f59e0b" font-size="10">v → ↑</text>
+        <!-- Labels -->
+        <text x="20" y="105" fill="#00d4ff" font-size="11" font-family="monospace">Movimento Uniforme</text>
+        <text x="20" y="195" fill="#f59e0b" font-size="11" font-family="monospace">Movimento Uniformemente Variado</text>
+        <!-- Decorative dots -->
+        <circle cx="300" cy="30" r="40" fill="url(#g1)" opacity="0.06"/>
+        <circle cx="30" cy="250" r="30" fill="#f59e0b" opacity="0.06"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- SIMULATION PAGE -->
+<div id="simulation-page" class="page">
+  <div class="page-container">
+    <h1 class="page-title" data-i18n="sim_title">Simulação Interativa</h1>
+    <p class="page-sub" data-i18n="sim_sub">Observe a diferença visual entre MU (rampa reta) e MUV (rampa inclinada com aceleração)</p>
+    
+    <div class="sim-controls">
+      <button class="btn btn-primary" id="simStartBtn" onclick="simToggle()">▶ Iniciar</button>
+      <button class="btn btn-secondary" onclick="simReset()">↺ Reiniciar</button>
+      <div style="display:flex;align-items:center;gap:8px;color:var(--text2);font-size:14px;">
+        <span>Velocidade MU:</span>
+        <input type="range" id="muSpeed" min="1" max="5" value="2" style="width:100px;" oninput="updateSimParams()">
+        <span id="muSpeedVal" style="font-family:var(--font-mono);color:var(--accent)">2</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;color:var(--text2);font-size:14px;">
+        <span>Aceleração MUV:</span>
+        <input type="range" id="muvAcc" min="0.1" max="2" step="0.1" value="0.5" style="width:100px;" oninput="updateSimParams()">
+        <span id="muvAccVal" style="font-family:var(--font-mono);color:var(--accent3)">0.5</span>
+      </div>
+    </div>
+
+    <div id="sim-canvas-container">
+      <canvas id="sim-canvas"></canvas>
+    </div>
+
+    <div class="sim-info">
+      <div class="info-box">
+        <div class="info-label">🔵 MU — Posição</div>
+        <div class="info-value" id="mu-pos">0.00 m</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:4px;">Velocidade constante</div>
+      </div>
+      <div class="info-box">
+        <div class="info-label" style="color:var(--accent3)">🟡 MUV — Posição</div>
+        <div class="info-value" id="muv-pos" style="color:var(--accent3)">0.00 m</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:4px;">Velocidade variável</div>
+      </div>
+      <div class="info-box">
+        <div class="info-label">Tempo</div>
+        <div class="info-value" id="sim-time">0.00 s</div>
+      </div>
+      <div class="info-box">
+        <div class="info-label" style="color:var(--accent3)">MUV — Velocidade Atual</div>
+        <div class="info-value" id="muv-vel" style="color:var(--accent3)">0.00 m/s</div>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="card" style="margin-top:20px;">
+      <div class="section-title">Legenda da Simulação</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div style="width:14px;height:14px;border-radius:50%;background:#00d4ff;"></div>
+            <strong>Rampa Reta → MU</strong>
+          </div>
+          <p style="font-size:13px;color:var(--text2);">A rampa horizontal faz o carrinho se mover sem aceleração. A velocidade é constante ao longo do tempo.</p>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div style="width:14px;height:14px;border-radius:50%;background:#f59e0b;"></div>
+            <strong>Rampa Inclinada → MUV</strong>
+          </div>
+          <p style="font-size:13px;color:var(--text2);">A gravidade atua no carrinho, acelerando-o. A velocidade aumenta uniformemente com o tempo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- THEORY PAGE -->
+<div id="theory-page" class="page">
+  <div class="page-container">
+    <h1 class="page-title">Teoria Completa</h1>
+    <p class="page-sub">Explicações detalhadas, fórmulas, ilustrações e resolução passo a passo</p>
+
+    <div class="theory-tabs">
+      <button class="theory-tab active" onclick="showTheoryTab('mu')">🔵 Movimento Uniforme (MU)</button>
+      <button class="theory-tab" onclick="showTheoryTab('muv')">🟡 Movimento Uniformemente Variado (MUV)</button>
+    </div>
+
+    <!-- MU CONTENT -->
+    <div class="theory-content active" id="theory-mu">
+      <div class="section-title">O que é o Movimento Uniforme?</div>
+      <p style="color:var(--text2);line-height:1.8;margin-bottom:20px;">O <strong>Movimento Uniforme (MU)</strong> é aquele em que um corpo percorre distâncias iguais em intervalos de tempo iguais. Isso significa que a velocidade é <strong>constante</strong> e a aceleração é <strong>nula</strong>.</p>
+
+      <!-- SVG Diagram MU -->
+      <div class="theory-diagram">
+        <svg width="100%" height="140" viewBox="0 0 600 140">
+          <defs>
+            <linearGradient id="muGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#00d4ff" stop-opacity="0.05"/>
+            </linearGradient>
+          </defs>
+          <!-- Track -->
+          <rect x="20" y="75" width="560" height="8" rx="4" fill="url(#muGrad)"/>
+          <line x1="20" y1="79" x2="580" y2="79" stroke="#00d4ff" stroke-width="2"/>
+          <!-- Position markers -->
+          <line x1="80" y1="65" x2="80" y2="95" stroke="#00d4ff" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <line x1="180" y1="65" x2="180" y2="95" stroke="#00d4ff" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <line x1="280" y1="65" x2="280" y2="95" stroke="#00d4ff" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <line x1="380" y1="65" x2="380" y2="95" stroke="#00d4ff" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <line x1="480" y1="65" x2="480" y2="95" stroke="#00d4ff" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <!-- Cars at positions -->
+          <rect x="60" y="55" width="40" height="18" rx="5" fill="#00d4ff" opacity="0.9"/>
+          <rect x="160" y="55" width="40" height="18" rx="5" fill="#00d4ff" opacity="0.7"/>
+          <rect x="260" y="55" width="40" height="18" rx="5" fill="#00d4ff" opacity="0.5"/>
+          <rect x="360" y="55" width="40" height="18" rx="5" fill="#00d4ff" opacity="0.3"/>
+          <!-- Time labels -->
+          <text x="75" y="115" fill="#8fa3bf" font-size="11" font-family="monospace" text-anchor="middle">t=0</text>
+          <text x="175" y="115" fill="#8fa3bf" font-size="11" font-family="monospace" text-anchor="middle">t=1s</text>
+          <text x="275" y="115" fill="#8fa3bf" font-size="11" font-family="monospace" text-anchor="middle">t=2s</text>
+          <text x="375" y="115" fill="#8fa3bf" font-size="11" font-family="monospace" text-anchor="middle">t=3s</text>
+          <!-- Equal spacing arrows -->
+          <line x1="80" y1="40" x2="175" y2="40" stroke="#00d4ff" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="180" y1="40" x2="275" y2="40" stroke="#00d4ff" stroke-width="1.5"/>
+          <line x1="280" y1="40" x2="375" y2="40" stroke="#00d4ff" stroke-width="1.5"/>
+          <text x="125" y="33" fill="#00d4ff" font-size="10" font-family="monospace" text-anchor="middle">Δs igual</text>
+          <text x="300" y="20" fill="#8fa3bf" font-size="12" font-family="sans-serif" text-anchor="middle">Intervalos de espaço iguais → velocidade constante</text>
+        </svg>
+      </div>
+
+      <div class="section-title">Fórmulas Fundamentais do MU</div>
+
+      <div class="formula-box">
+        <div class="formula-title">Equação horária da posição (MU)</div>
+        S = S₀ + v · t<br><br>
+        onde:<br>
+        S  = posição final (m)<br>
+        S₀ = posição inicial (m)<br>
+        v  = velocidade (m/s) — constante<br>
+        t  = tempo (s)
+      </div>
+
+      <div class="formula-box">
+        <div class="formula-title">Velocidade Média (sempre igual à velocidade no MU)</div>
+        v = ΔS / Δt = (S − S₀) / (t − t₀)
+      </div>
+
+      <div class="section-title">Gráficos do MU</div>
+      <div class="theory-diagram">
+        <svg width="100%" height="180" viewBox="0 0 600 180">
+          <!-- Graph S x t -->
+          <g transform="translate(20,20)">
+            <text x="100" y="0" fill="#00d4ff" font-size="12" font-family="monospace" text-anchor="middle">Gráfico S × t</text>
+            <line x1="0" y1="140" x2="200" y2="140" stroke="#8fa3bf" stroke-width="1.5"/>
+            <line x1="0" y1="140" x2="0" y2="0" stroke="#8fa3bf" stroke-width="1.5"/>
+            <text x="205" y="143" fill="#8fa3bf" font-size="11">t</text>
+            <text x="-15" y="5" fill="#8fa3bf" font-size="11">S</text>
+            <!-- Linear line = MU -->
+            <line x1="0" y1="120" x2="180" y2="20" stroke="#00d4ff" stroke-width="2.5"/>
+            <text x="100" y="160" fill="#8fa3bf" font-size="10" font-family="monospace" text-anchor="middle">Reta inclinada</text>
+          </g>
+          <!-- Graph V x t -->
+          <g transform="translate(320,20)">
+            <text x="100" y="0" fill="#00d4ff" font-size="12" font-family="monospace" text-anchor="middle">Gráfico V × t</text>
+            <line x1="0" y1="140" x2="200" y2="140" stroke="#8fa3bf" stroke-width="1.5"/>
+            <line x1="0" y1="140" x2="0" y2="0" stroke="#8fa3bf" stroke-width="1.5"/>
+            <text x="205" y="143" fill="#8fa3bf" font-size="11">t</text>
+            <text x="-15" y="5" fill="#8fa3bf" font-size="11">V</text>
+            <!-- Horizontal line = constant velocity -->
+            <line x1="0" y1="70" x2="180" y2="70" stroke="#00d4ff" stroke-width="2.5"/>
+            <text x="100" y="160" fill="#8fa3bf" font-size="10" font-family="monospace" text-anchor="middle">Reta horizontal (v = cte)</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="section-title">Resolução Passo a Passo — Exemplo</div>
+      <div class="card">
+        <p style="margin-bottom:16px;color:var(--text2);"><strong style="color:var(--text)">Problema:</strong> Um carro parte da posição S₀ = 20 m com velocidade constante v = 15 m/s. Qual será sua posição após t = 4 s?</p>
+        <div class="step-box">
+          <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Identifique os dados:</strong><br>S₀ = 20 m, v = 15 m/s, t = 4 s, S = ?</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Escreva a fórmula:</strong><br>S = S₀ + v · t</div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Substitua os valores:</strong><br>S = 20 + 15 · 4</div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-content"><strong>Calcule:</strong><br>S = 20 + 60 = <strong style="color:var(--accent)">80 m</strong></div></div>
+          <div class="step"><div class="step-num">5</div><div class="step-content"><strong>Resposta:</strong> O carro estará na posição 80 m após 4 segundos.</div></div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:24px;">Características do MU</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+        <div class="card" style="border-color:rgba(0,212,255,0.3);">
+          <div style="font-size:28px;margin-bottom:8px;">⚡</div>
+          <strong>Velocidade Constante</strong>
+          <p style="font-size:13px;color:var(--text2);margin-top:6px;">v não muda ao longo do tempo. O módulo, direção e sentido permanecem iguais.</p>
+        </div>
+        <div class="card" style="border-color:rgba(0,212,255,0.3);">
+          <div style="font-size:28px;margin-bottom:8px;">🎯</div>
+          <strong>Aceleração Nula</strong>
+          <p style="font-size:13px;color:var(--text2);margin-top:6px;">a = 0. Nenhuma força resultante age sobre o corpo (ou as forças se anulam).</p>
+        </div>
+        <div class="card" style="border-color:rgba(0,212,255,0.3);">
+          <div style="font-size:28px;margin-bottom:8px;">📏</div>
+          <strong>Espaços Iguais</strong>
+          <p style="font-size:13px;color:var(--text2);margin-top:6px;">Em intervalos de tempo iguais, o corpo percorre distâncias iguais.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MUV CONTENT -->
+    <div class="theory-content" id="theory-muv">
+      <div class="section-title">O que é o Movimento Uniformemente Variado?</div>
+      <p style="color:var(--text2);line-height:1.8;margin-bottom:20px;">O <strong>Movimento Uniformemente Variado (MUV)</strong> é aquele em que a velocidade varia de forma uniforme, ou seja, em quantidades iguais em intervalos de tempo iguais. Isso ocorre quando há uma <strong>aceleração constante e diferente de zero</strong>.</p>
+
+      <!-- SVG Diagram MUV -->
+      <div class="theory-diagram">
+        <svg width="100%" height="160" viewBox="0 0 600 160">
+          <!-- Inclined track -->
+          <line x1="20" y1="50" x2="580" y2="130" stroke="#f59e0b" stroke-width="2"/>
+          <!-- Cars at different positions with growing spacing -->
+          <rect x="30" y="32" width="38" height="16" rx="4" fill="#f59e0b" opacity="0.95"/>
+          <rect x="100" y="42" width="38" height="16" rx="4" fill="#f59e0b" opacity="0.8"/>
+          <rect x="200" y="55" width="38" height="16" rx="4" fill="#f59e0b" opacity="0.65"/>
+          <rect x="340" y="72" width="38" height="16" rx="4" fill="#f59e0b" opacity="0.5"/>
+          <!-- Velocity arrows growing -->
+          <line x1="48" y1="28" x2="68" y2="28" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr2)"/>
+          <line x1="118" y1="38" x2="148" y2="38" stroke="#f59e0b" stroke-width="2"/>
+          <polygon points="148,34 158,38 148,42" fill="#f59e0b"/>
+          <line x1="218" y1="51" x2="258" y2="51" stroke="#f59e0b" stroke-width="2"/>
+          <polygon points="258,47 268,51 258,55" fill="#f59e0b"/>
+          <line x1="358" y1="68" x2="408" y2="68" stroke="#f59e0b" stroke-width="2"/>
+          <polygon points="408,64 420,68 408,72" fill="#f59e0b"/>
+          <!-- Time labels -->
+          <text x="48" y="148" fill="#8fa3bf" font-size="11" font-family="monospace" text-anchor="middle">t=0</text>
+          <text x="118" y="148" fill="#8fa3bf" font-size="11" font-family="monospace" text-anchor="middle">t=1s</text>
+          <text x="218" y="148" fill="#8fa3bf" font-size="11" font-family="monospace" text-anchor="middle">t=2s</text>
+          <text x="358" y="148" fill="#8fa3bf" font-size="11" font-family="monospace" text-anchor="middle">t=3s</text>
+          <text x="300" y="18" fill="#8fa3bf" font-size="12" text-anchor="middle">Espaços crescentes → velocidade aumentando → aceleração constante</text>
+        </svg>
+      </div>
+
+      <div class="section-title">Fórmulas Fundamentais do MUV</div>
+
+      <div class="formula-box">
+        <div class="formula-title">1. Equação Horária da Velocidade (Torricelli-1)</div>
+        v = v₀ + a · t<br><br>
+        onde:<br>
+        v  = velocidade final (m/s)<br>
+        v₀ = velocidade inicial (m/s)<br>
+        a  = aceleração (m/s²) — constante<br>
+        t  = tempo (s)
+      </div>
+
+      <div class="formula-box">
+        <div class="formula-title">2. Equação Horária da Posição (MUV)</div>
+        S = S₀ + v₀·t + (a·t²)/2<br><br>
+        onde:<br>
+        S  = posição final (m)<br>
+        S₀ = posição inicial (m)<br>
+        v₀ = velocidade inicial (m/s)<br>
+        a  = aceleração (m/s²)<br>
+        t  = tempo (s)
+      </div>
+
+      <div class="formula-box">
+        <div class="formula-title">3. Equação de Torricelli (sem o tempo)</div>
+        v² = v₀² + 2·a·ΔS<br><br>
+        ΔS = S − S₀  (deslocamento)
+      </div>
+
+      <div class="formula-box">
+        <div class="formula-title">4. Velocidade Média no MUV</div>
+        v_média = (v + v₀) / 2
+      </div>
+
+      <div class="section-title">Gráficos do MUV</div>
+      <div class="theory-diagram">
+        <svg width="100%" height="200" viewBox="0 0 700 200">
+          <!-- Graph S x t MUV -->
+          <g transform="translate(20,20)">
+            <text x="100" y="0" fill="#f59e0b" font-size="12" font-family="monospace" text-anchor="middle">S × t (MUV)</text>
+            <line x1="0" y1="155" x2="220" y2="155" stroke="#8fa3bf" stroke-width="1.5"/>
+            <line x1="0" y1="155" x2="0" y2="0" stroke="#8fa3bf" stroke-width="1.5"/>
+            <text x="225" y="158" fill="#8fa3bf" font-size="11">t</text>
+            <text x="-15" y="8" fill="#8fa3bf" font-size="11">S</text>
+            <!-- Parabola -->
+            <path d="M 0 145 Q 110 130 200 30" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+            <text x="100" y="175" fill="#8fa3bf" font-size="10" text-anchor="middle">Parábola</text>
+          </g>
+          <!-- Graph V x t MUV -->
+          <g transform="translate(260,20)">
+            <text x="100" y="0" fill="#f59e0b" font-size="12" font-family="monospace" text-anchor="middle">V × t (MUV)</text>
+            <line x1="0" y1="155" x2="220" y2="155" stroke="#8fa3bf" stroke-width="1.5"/>
+            <line x1="0" y1="155" x2="0" y2="0" stroke="#8fa3bf" stroke-width="1.5"/>
+            <text x="225" y="158" fill="#8fa3bf" font-size="11">t</text>
+            <text x="-15" y="8" fill="#8fa3bf" font-size="11">V</text>
+            <!-- Inclined line -->
+            <line x1="0" y1="140" x2="200" y2="30" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="100" y="175" fill="#8fa3bf" font-size="10" text-anchor="middle">Reta inclinada (a = cte)</text>
+          </g>
+          <!-- Graph A x t MUV -->
+          <g transform="translate(500,20)">
+            <text x="80" y="0" fill="#f59e0b" font-size="12" font-family="monospace" text-anchor="middle">A × t (MUV)</text>
+            <line x1="0" y1="155" x2="180" y2="155" stroke="#8fa3bf" stroke-width="1.5"/>
+            <line x1="0" y1="155" x2="0" y2="0" stroke="#8fa3bf" stroke-width="1.5"/>
+            <text x="185" y="158" fill="#8fa3bf" font-size="11">t</text>
+            <text x="-15" y="8" fill="#8fa3bf" font-size="11">A</text>
+            <!-- Horizontal line at constant a -->
+            <line x1="0" y1="90" x2="160" y2="90" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="80" y="175" fill="#8fa3bf" font-size="10" text-anchor="middle">Reta horizontal (a = cte)</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="section-title">Resolução Passo a Passo — Exemplo</div>
+      <div class="card">
+        <p style="margin-bottom:16px;color:var(--text2);"><strong style="color:var(--text)">Problema:</strong> Um carro parte do repouso (v₀ = 0) com aceleração constante a = 3 m/s². Qual a velocidade e a posição após t = 5 s? (S₀ = 0)</p>
+        <div class="step-box">
+          <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Dados:</strong><br>v₀ = 0 m/s, a = 3 m/s², t = 5 s, S₀ = 0</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Calcular velocidade final:</strong><br>v = v₀ + a·t = 0 + 3·5 = <span style="color:var(--accent)">15 m/s</span></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Calcular posição:</strong><br>S = S₀ + v₀·t + (a·t²)/2<br>S = 0 + 0·5 + (3·25)/2 = 75/2 = <span style="color:var(--accent)">37,5 m</span></div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-content"><strong>Verificar com Torricelli:</strong><br>v² = v₀² + 2·a·ΔS = 0 + 2·3·37,5 = 225 → v = 15 m/s ✓</div></div>
+          <div class="step"><div class="step-num">5</div><div class="step-content"><strong>Resposta:</strong> Velocidade = 15 m/s, Posição = 37,5 m</div></div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:24px;">Tipos de MUV</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card" style="border-color:rgba(245,158,11,0.3);">
+          <div style="font-size:28px;margin-bottom:8px;">🚀</div>
+          <strong>Acelerado (a > 0)</strong>
+          <p style="font-size:13px;color:var(--text2);margin-top:6px;">Velocidade e aceleração têm o mesmo sentido. O corpo acelera. Ex: carro que aumenta velocidade.</p>
+        </div>
+        <div class="card" style="border-color:rgba(245,158,11,0.3);">
+          <div style="font-size:28px;margin-bottom:8px;">🛑</div>
+          <strong>Retardado (a &lt; 0)</strong>
+          <p style="font-size:13px;color:var(--text2);margin-top:6px;">Velocidade e aceleração têm sentidos opostos. O corpo desacelera. Ex: carro freando.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EXERCISE PAGE -->
+<div id="exercise-page" class="page">
+  <div class="page-container">
+    <h1 class="page-title">Exercícios Aleatórios</h1>
+    <p class="page-sub">Teste seus conhecimentos com questões geradas automaticamente</p>
+
+    <div class="score-display">
+      <div class="score-num"><span id="score-correct">0</span>/<span id="score-total">0</span></div>
+      <div style="color:var(--text2);font-size:14px;margin-top:4px;">Questões corretas</div>
+    </div>
+
+    <div id="exercise-container"></div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button class="btn btn-primary" onclick="generateExercise()">🎲 Nova Questão Aleatória</button>
+      <button class="btn btn-secondary" onclick="resetScore()" style="margin-left:10px;">↺ Reiniciar Pontuação</button>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDES PAGE -->
+<div id="slides-page" class="page">
+  <div class="page-container">
+    <h1 class="page-title">Slides Interativos</h1>
+    <p class="page-sub">Aprofunde-se no assunto com apresentações visuais e dinâmicas</p>
+
+    <div class="slide-progress"><div class="slide-progress-fill" id="slideProgressFill" style="width:8.33%"></div></div>
+
+    <div class="slides-wrapper" id="slidesWrapper">
+      <!-- Slides inserted by JS -->
+    </div>
+
+    <div class="slide-nav">
+      <button class="btn btn-secondary" onclick="prevSlide()">← Anterior</button>
+      <div class="slide-dots" id="slideDots"></div>
+      <button class="btn btn-primary" onclick="nextSlide()">Próximo →</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIDEOS PAGE -->
+<div id="videos-page" class="page">
+  <div class="page-container">
+    <h1 class="page-title">Vídeos de Apoio</h1>
+    <p class="page-sub">Aprofunde-se com vídeos selecionados pelos professores</p>
+    <div id="videos-container" class="video-grid"></div>
+  </div>
+</div>
+
+<!-- CHAT PAGE -->
+<div id="chat-page" class="page">
+  <div class="page-container">
+    <h1 class="page-title">Chat da Comunidade</h1>
+    <p class="page-sub">Converse com outros estudantes. Chat monitorado pelos administradores.</p>
+
+    <!-- Chat tabs -->
+    <div class="theory-tabs" id="chatTabs">
+      <button class="theory-tab active" onclick="showChatRoom('public')">💬 Chat Público</button>
+      <button class="theory-tab" onclick="showChatRoom('staff')" id="staffChatTab" style="display:none">👥 Staff + Professores</button>
+      <button class="theory-tab" onclick="showChatRoom('admin')" id="adminChatTab" style="display:none">🔒 Chat Admins</button>
+    </div>
+
+    <div id="chat-public">
+      <div class="chat-box">
+        <div class="chat-header">
+          <span style="font-size:18px;">💬</span>
+          <div>
+            <div class="chat-title">Chat Público</div>
+            <div class="chat-badge">Monitorado 24h • Palavras inadequadas são censuradas</div>
+          </div>
+        </div>
+        <div class="chat-messages" id="publicMessages"></div>
+        <div id="robot-warning" class="robot-msg" style="margin:0 12px 8px;display:none">
+          <div class="robot-avatar">🤖</div>
+          <div id="robot-text"></div>
+        </div>
+        <div class="chat-input-row" id="publicInputRow">
+          <textarea class="chat-input" id="publicInput" placeholder="Digite sua mensagem..." rows="1" onkeydown="handleChatKey(event,'public')"></textarea>
+          <button class="btn btn-primary" onclick="sendPublicMsg()">Enviar</button>
+        </div>
+        <div id="chat-login-prompt" style="padding:14px;text-align:center;display:none">
+          <p style="color:var(--text2);margin-bottom:10px;">Faça login para participar do chat</p>
+          <button class="btn btn-primary" onclick="showPage('auth')">Entrar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="chat-staff" style="display:none">
+      <div class="chat-box">
+        <div class="chat-header">
+          <span style="font-size:18px;">👥</span>
+          <div><div class="chat-title">Chat Staff + Professores/Diretores</div></div>
+        </div>
+        <div class="chat-messages" id="staffMessages"></div>
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="staffInput" placeholder="Mensagem..." rows="1" onkeydown="handleChatKey(event,'staff')"></textarea>
+          <button class="btn btn-primary" onclick="sendStaffMsg()">Enviar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="chat-admin" style="display:none">
+      <div class="chat-box">
+        <div class="chat-header">
+          <span style="font-size:18px;">🔒</span>
+          <div><div class="chat-title">Chat Exclusivo Admins</div></div>
+        </div>
+        <div class="chat-messages" id="adminChatMessages"></div>
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="adminChatInput" placeholder="Mensagem..." rows="1" onkeydown="handleChatKey(event,'adminChat')"></textarea>
+          <button class="btn btn-primary" onclick="sendAdminChatMsg()">Enviar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK PAGE -->
+<div id="feedback-page" class="page">
+  <div class="page-container">
+    <h1 class="page-title">Feedback</h1>
+    <p class="page-sub">Sua opinião nos ajuda a melhorar!</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <div>
+        <div class="card" style="margin-bottom:20px;">
+          <div class="section-title">Enviar Feedback</div>
+          <div class="form-group">
+            <label class="form-label">Avaliação</label>
+            <div id="star-rating" style="font-size:28px;cursor:pointer;margin-bottom:8px;">
+              <span onclick="setRating(1)">⭐</span><span onclick="setRating(2)">⭐</span><span onclick="setRating(3)">⭐</span><span onclick="setRating(4)">⭐</span><span onclick="setRating(5)">⭐</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Assunto</label>
+            <select class="form-input" id="feedbackSubject">
+              <option>Simulação</option>
+              <option>Teoria</option>
+              <option>Exercícios</option>
+              <option>Slides</option>
+              <option>Geral</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mensagem</label>
+            <textarea class="form-input" id="feedbackMsg" rows="4" placeholder="Escreva seu feedback..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="submitFeedback()" style="width:100%">Enviar Feedback</button>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">Feedbacks Recentes</div>
+        <div class="feedback-list" id="feedbackList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH PAGE -->
+<div id="auth-page" class="page">
+  <div class="auth-container">
+    <!-- LOGIN FORM -->
+    <div id="loginForm" class="auth-card">
+      <div class="auth-title">⚡ FísicaLab</div>
+      <div class="auth-sub">Bem-vindo de volta! Faça login para continuar.</div>
+      <div class="form-group">
+        <label class="form-label">Usuário ou E-mail</label>
+        <input type="text" class="form-input" id="loginUser" placeholder="seu_usuario">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Senha</label>
+        <div class="password-wrap">
+          <input type="password" class="form-input" id="loginPass" placeholder="••••••••">
+          <button class="eye-btn" onclick="toggleEye('loginPass',this)">👁</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()" style="width:100%;margin-top:8px;">Entrar</button>
+      <div class="auth-switch">Não tem conta? <button onclick="showRegister()">Registre-se</button></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" class="auth-card" style="display:none">
+      <div class="auth-title">Criar Conta</div>
+      <div class="auth-sub">Junte-se à comunidade FísicaLab</div>
+      <div class="form-group">
+        <label class="form-label">Nome de usuário</label>
+        <input type="text" class="form-input" id="regUser" placeholder="seu_nick" oninput="checkNick(this.value)">
+        <div class="nick-warn" id="nickWarn">⚠ Nome de usuário inadequado detectado</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">E-mail</label>
+        <input type="email" class="form-input" id="regEmail" placeholder="email@exemplo.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Senha</label>
+        <div class="password-wrap">
+          <input type="password" class="form-input" id="regPass" placeholder="Mínimo 6 caracteres">
+          <button class="eye-btn" onclick="toggleEye('regPass',this)">👁</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirmar Senha</label>
+        <div class="password-wrap">
+          <input type="password" class="form-input" id="regPass2" placeholder="Repita a senha">
+          <button class="eye-btn" onclick="toggleEye('regPass2',this)">👁</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="doRegister()" style="width:100%;margin-top:8px;">Criar Conta</button>
+      <div class="auth-switch">Já tem conta? <button onclick="showLogin()">Entrar</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div id="admin-page" class="page">
+  <div style="padding-top:80px;padding-bottom:40px;padding-left:20px;padding-right:20px;max-width:1200px;margin:0 auto;">
+    <h1 class="page-title">Painel de Administração</h1>
+    <div class="admin-grid">
+      <div class="admin-sidebar">
+        <div style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;padding:0 12px;">Menu</div>
+        <button class="admin-nav-item active" onclick="adminSection('users')">👥 Usuários</button>
+        <button class="admin-nav-item" onclick="adminSection('chat-monitor')">💬 Monitor de Chat</button>
+        <button class="admin-nav-item" onclick="adminSection('activity')">📊 Atividades</button>
+        <button class="admin-nav-item" onclick="adminSection('logs')">📋 Logs de Acesso</button>
+        <button class="admin-nav-item" onclick="adminSection('feedback-admin')">⭐ Feedbacks</button>
+        <button class="admin-nav-item" id="adminVideosBtn" onclick="adminSection('videos-admin')">🎬 Vídeos</button>
+        <button class="admin-nav-item" id="adminMutesBtn" onclick="adminSection('mutes')">🔇 Silenciamentos</button>
+      </div>
+      <div class="admin-panel">
+        <!-- USERS -->
+        <div class="admin-section active" id="admin-users">
+          <div class="section-title">Gerenciar Usuários</div>
+          <div id="userList"></div>
+        </div>
+        <!-- CHAT MONITOR -->
+        <div class="admin-section" id="admin-chat-monitor">
+          <div class="section-title">Monitor do Chat Público</div>
+          <p style="color:var(--text2);font-size:13px;margin-bottom:16px;">Inclui mensagens censuradas e originais</p>
+          <div id="chatMonitorList"></div>
+        </div>
+        <!-- ACTIVITY -->
+        <div class="admin-section" id="admin-activity">
+          <div class="section-title">Atividades dos Usuários</div>
+          <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+            <button class="btn btn-danger btn-sm" style="font-size:12px;padding:6px 12px;" onclick="clearAllActivity()">🗑 Apagar Tudo</button>
+            <button class="btn btn-secondary" style="font-size:12px;padding:6px 12px;" onclick="clearSelectActivity()">Apagar Selecionados</button>
+          </div>
+          <div id="activityList"></div>
+        </div>
+        <!-- LOGS -->
+        <div class="admin-section" id="admin-logs">
+          <div class="section-title">Log de Acesso</div>
+          <div id="logList"></div>
+        </div>
+        <!-- FEEDBACK ADMIN -->
+        <div class="admin-section" id="admin-feedback-admin">
+          <div class="section-title">Feedbacks dos Usuários</div>
+          <div id="adminFeedbackList"></div>
+        </div>
+        <!-- VIDEOS ADMIN -->
+        <div class="admin-section" id="admin-videos-admin">
+          <div class="section-title">Gerenciar Vídeos</div>
+          <div id="videosAdminList"></div>
+          <div class="card" style="margin-top:16px;">
+            <div style="font-weight:700;margin-bottom:12px;">Adicionar Vídeo</div>
+            <div class="form-group">
+              <label class="form-label">Título</label>
+              <input type="text" class="form-input" id="newVideoTitle" placeholder="Título do vídeo">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Link YouTube (embed URL)</label>
+              <input type="text" class="form-input" id="newVideoUrl" placeholder="https://www.youtube.com/embed/...">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Descrição</label>
+              <input type="text" class="form-input" id="newVideoDesc" placeholder="Descrição breve">
+            </div>
+            <button class="btn btn-primary" onclick="addVideo()">Adicionar Vídeo</button>
+          </div>
+        </div>
+        <!-- MUTES -->
+        <div class="admin-section" id="admin-mutes">
+          <div class="section-title">Silenciamentos Ativos</div>
+          <div id="mutesList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
